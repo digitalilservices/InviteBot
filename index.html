@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Система инвайта | Безопасные добавления</title>
+    <!-- Google Fonts и иконки -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #0b0e1a 0%, #141b2b 100%);
+            color: #eef2fb;
+            line-height: 1.6;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            padding: 2rem 1rem;
+        }
+
+        /* КОНТЕЙНЕР ДЛЯ ЛЕТАЮЩИХ БОТОВ */
+        .bots-canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none; /* чтобы не мешать кликам */
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            opacity: 0.5;
+        }
+
+        /* ОСНОВНОЙ КОНТЕНТ ПОВЕРХ ФОНА */
+        .wrapper {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+            backdrop-filter: blur(2px);
+        }
+
+        .card {
+            background: rgba(18, 25, 40, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(76, 130, 250, 0.25);
+            border-radius: 40px;
+            padding: 2.5rem 2.2rem;
+            box-shadow: 0 25px 50px -8px rgba(0,0,0,0.6), 0 0 0 1px rgba(64, 128, 255, 0.1) inset;
+            transition: border-color 0.3s;
+        }
+
+        .card:hover {
+            border-color: rgba(76, 130, 250, 0.5);
+        }
+
+        h1 {
+            font-size: 2.4rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0,160,255,0.3);
+        }
+
+        .tg-badge {
+            background: rgba(42, 128, 255, 0.2);
+            padding: 0.2rem 1rem;
+            border-radius: 100px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border: 1px solid #2a80ff66;
+            color: #b6dcff;
+            display: inline-block;
+            margin-bottom: 1.8rem;
+        }
+
+        .section {
+            background: rgba(8, 20, 36, 0.5);
+            border-left: 4px solid #3a7bff;
+            border-radius: 24px;
+            padding: 1.6rem 1.8rem;
+            margin-bottom: 1.8rem;
+            backdrop-filter: blur(4px);
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .section:hover {
+            background: rgba(12, 30, 50, 0.7);
+            border-left-color: #70a5ff;
+        }
+
+        .section h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #d3e5ff;
+        }
+
+        .section h2 i {
+            color: #5f9eff;
+            font-size: 1.5rem;
+            width: 32px;
+            text-align: center;
+        }
+
+        .privacy-block {
+            background: rgba(0, 10, 25, 0.7);
+            border-radius: 20px;
+            padding: 1.4rem;
+            margin-top: 0.8rem;
+            border: 1px dashed #4f8eff;
+        }
+
+        .privacy-icon {
+            color: #ffc164;
+            margin-right: 8px;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        ul li {
+            margin-bottom: 0.8rem;
+            padding-left: 1.8rem;
+            position: relative;
+        }
+
+        ul li:before {
+            content: "🤖";
+            position: absolute;
+            left: 0;
+            top: 0;
+            color: #8cbaff;
+            font-size: 1rem;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, rgba(0,160,255,0.15) 0%, rgba(0,80,255,0.15) 100%);
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-weight: 500;
+            color: #cce5ff;
+            border: 0.5px solid #3f7eff33;
+        }
+
+        .badge-free {
+            background: #28a74530;
+            border: 1px solid #2dc6534d;
+            color: #b3ffc0;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-top: 0.5rem;
+            backdrop-filter: blur(4px);
+        }
+
+        .badge-free i {
+            color: #7ae68b;
+        }
+
+        .footer-note {
+            margin-top: 2rem;
+            text-align: center;
+            color: #9eb7d9;
+            font-size: 0.95rem;
+            border-top: 1px solid #2a4c7a40;
+            padding-top: 1.8rem;
+        }
+
+        .fa-regular, .fas, .far {
+            filter: drop-shadow(0 0 5px #3a7bff55);
+        }
+
+        /* адаптив */
+        @media (max-width: 550px) {
+            .card { padding: 1.6rem; }
+            h1 { font-size: 1.8rem; }
+            .section { padding: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Канвас для летающих ботов (фон) -->
+    <div class="bots-canvas-container">
+        <canvas id="botsCanvas"></canvas>
+    </div>
+
+    <div class="wrapper">
+        <div class="card">
+            
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap;">
+                <h1>
+                    <i class="fas fa-paper-plane" style="color: #62b5ff;"></i> 
+                    Система инвайта
+                </h1>
+                <span class="tg-badge">
+                    <i class="fas fa-shield-alt" style="margin-right: 6px;"></i> аккуратно · безопасно
+                </span>
+            </div>
+
+            <p style="font-size: 1.2rem; margin-bottom: 2rem; color: #c6dcff;">
+                Наш бот работает максимально аккуратно и безопасно. 
+                Добавление пользователей происходит <strong>постепенно</strong>, с умными задержками между действиями. 
+                Это минимизирует риски ограничений и сохраняет аккаунты в строю.
+            </p>
+
+            <!-- Блок 1: Инвайт выполнен, но подписчик не появился -->
+            <div class="section">
+                <h2>
+                    <i class="fas fa-user-shield"></i>
+                    Почему бот пишет «Инвайт выполнен», но подписчик не появился?
+                </h2>
+                <div class="privacy-block">
+                    <p style="display: flex; gap: 8px; align-items: flex-start;">
+                        <i class="fas fa-lock privacy-icon" style="font-size: 1.4rem;"></i>
+                        <span style="font-weight: 500; font-size: 1.1rem;">Приватность Telegram:</span>
+                    </p>
+                    <p style="margin-bottom: 0.8rem; padding-left: 0.8rem;">
+                        «Кто может добавлять меня в группы» → <span class="highlight">«Мои контакты»</span>
+                    </p>
+                    <p style="background: rgba(0,0,0,0.2); padding: 0.9rem; border-radius: 16px;">
+                        <i class="fas fa-exclamation-triangle" style="color: #ffb444; margin-right: 8px;"></i>
+                        Если у человека включено такое ограничение, Telegram может <strong>не добавить его в группу</strong>, 
+                        даже если инвайт был отправлен успешно. 
+                        <br><br>
+                        <i class="fas fa-robot" style="color: #88c0ff;"></i> Бот не имеет доступа к личным настройкам приватности пользователя и не может заранее определить, разрешено ли его добавление.
+                        <br><span style="display: block; margin-top: 0.5rem;">Поэтому возможна ситуация, когда инвайт отправлен, но участник не появляется.</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Блок 2: Инвайт не массовый -->
+            <div class="section">
+                <h2>
+                    <i class="fas fa-tachometer-alt"></i>
+                    Инвайт не массовый
+                </h2>
+                <p style="margin-bottom: 1.2rem;">
+                    Система не делает резких массовых добавлений. 
+                    Инвайты отправляются <strong>по одному</strong>, с паузами между действиями.
+                </p>
+                <ul style="columns: 1; margin-top: 0.5rem;">
+                    <li><i class="fas fa-check-circle" style="color: #48e484; margin-right: 10px;"></i> Снизить риск блокировки аккаунтов</li>
+                    <li><i class="fas fa-check-circle" style="color: #48e484; margin-right: 10px;"></i> Избежать FLOOD-ограничений</li>
+                    <li><i class="fas fa-check-circle" style="color: #48e484; margin-right: 10px;"></i> Уменьшить вероятность санкций со стороны Telegram</li>
+                    <li><i class="fas fa-check-circle" style="color: #48e484; margin-right: 10px;"></i> Продлить срок службы аккаунтов</li>
+                </ul>
+                <div style="margin-top: 1.2rem; padding: 0.7rem 1rem; background: #1a314e80; border-radius: 20px; display: inline-block;">
+                    🔐 <span style="font-weight: 600; margin-left: 5px;">Безопасность аккаунтов — приоритет.</span>
+                </div>
+            </div>
+
+            <!-- Блок 3: Бесплатно -->
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 1.2rem;">
+                <div>
+                    <span class="badge-free">
+                        <i class="fas fa-gem"></i> Сервис полностью бесплатный
+                    </span>
+                    <p style="margin-top: 1rem; max-width: 550px; color: #d1e2fc;">
+                        Мы не взимаем оплату за использование системы. 
+                        Вы можете пользоваться всеми возможностями бота бесплатно.
+                    </p>
+                </div>
+                <div style="background: #2a4f6e40; border-radius: 50%; padding: 0.8rem; margin: 1rem 0;">
+                    <i class="fas fa-heart" style="font-size: 2.2rem; color: #ff77a9; filter: drop-shadow(0 0 8px #ff4488);"></i>
+                </div>
+            </div>
+
+            <div class="footer-note">
+                <i class="fas fa-telegram-plane" style="margin-right: 8px;"></i> работаем с умом, без массовости • бот-инвайтер
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const canvas = document.getElementById('botsCanvas');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let bots = [];
+
+            const BOT_COUNT = 24;       // летающие боты
+            const CONNECTION_DISTANCE = 150; // линии между ботами
+
+            // Иконки ботов/роботов (можно использовать emoji или символы)
+            const BOT_ICONS = ['🤖', '⚙️', '📦', '🛸', '🧠', '💠', '🔮', '📡', '🕹️', '⚡', '🌀', '🧬'];
+            // Будем рисовать символы как текст, красиво и легко.
+
+            function initBots() {
+                for (let i = 0; i < BOT_COUNT; i++) {
+                    bots.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        vx: (Math.random() - 0.5) * 0.5,
+                        vy: (Math.random() - 0.5) * 0.5,
+                        icon: BOT_ICONS[Math.floor(Math.random() * BOT_ICONS.length)],
+                        size: 18 + Math.floor(Math.random() * 14), // 18-32px
+                        speedFactor: 0.4 + Math.random() * 0.6,
+                        opacity: 0.4 + Math.random() * 0.4,
+                    });
+                }
+            }
+
+            function resizeCanvas() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width;
+                canvas.height = height;
+                // перераспределить ботов при изменении размера (примерно сохранить пропорции)
+                if (bots.length === 0) {
+                    initBots();
+                } else {
+                    // ре-локация не сброс, просто подвинем если вышли за границы ниже
+                }
+            }
+
+            function drawBots() {
+                ctx.clearRect(0, 0, width, height);
+                
+                // Рисуем линии связи между близкими ботами (эффект сети)
+                ctx.beginPath();
+                ctx.strokeStyle = 'rgba(80, 180, 255, 0.25)';
+                ctx.lineWidth = 0.8;
+                
+                for (let i = 0; i < bots.length; i++) {
+                    for (let j = i + 1; j < bots.length; j++) {
+                        const dx = bots[i].x - bots[j].x;
+                        const dy = bots[i].y - bots[j].y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        if (distance < CONNECTION_DISTANCE) {
+                            // Прозрачность в зависимости от расстояния
+                            const alpha = (1 - distance / CONNECTION_DISTANCE) * 0.4;
+                            ctx.strokeStyle = `rgba(140, 200, 255, ${alpha})`;
+                            ctx.beginPath();
+                            ctx.moveTo(bots[i].x, bots[i].y);
+                            ctx.lineTo(bots[j].x, bots[j].y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+
+                // Рисуем сами ботов (текст + свечение)
+                for (let bot of bots) {
+                    // Легкое свечение
+                    ctx.shadowColor = '#3f9eff';
+                    ctx.shadowBlur = 12;
+                    ctx.font = `${bot.size}px 'Segoe UI', 'Inter', 'Helvetica Neue', 'Apple Color Emoji', sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    
+                    // Непрозрачность и цвет
+                    ctx.fillStyle = `rgba(220, 240, 255, ${bot.opacity})`;
+                    ctx.fillText(bot.icon, bot.x, bot.y);
+                    
+                    // Доп. блик
+                    ctx.shadowBlur = 20;
+                    ctx.fillStyle = `rgba(190, 230, 255, ${bot.opacity * 0.5})`;
+                    ctx.fillText(bot.icon, bot.x-1, bot.y-1);
+                    
+                    // сбросить тень для линий
+                    ctx.shadowBlur = 0;
+                }
+
+                // Обновление позиций
+                for (let bot of bots) {
+                    bot.x += bot.vx * bot.speedFactor;
+                    bot.y += bot.vy * bot.speedFactor;
+
+                    // Границы: отражение + респавн по краям
+                    if (bot.x < -40) bot.x = width + 20;
+                    if (bot.x > width + 40) bot.x = -20;
+                    if (bot.y < -40) bot.y = height + 20;
+                    if (bot.y > height + 40) bot.y = -20;
+                }
+
+                requestAnimationFrame(drawBots);
+            }
+
+            // старт
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+            });
+
+            resizeCanvas();
+            if (bots.length === 0) initBots();
+            drawBots();
+        })();
+    </script>
+
+    <!-- подстраховка мобильной адаптации -->
+    <style>
+        .bots-canvas-container canvas {
+            object-fit: cover;
+        }
+        .wrapper {
+            pointer-events: auto;
+        }
+        body {
+            margin: 0;
+        }
+    </style>
+</body>
+</html>
